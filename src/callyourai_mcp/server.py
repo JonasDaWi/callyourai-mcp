@@ -162,7 +162,8 @@ async def render_video(
     actions are wave, thumbs_up, explain_hands, look_side, tilt_smile, laugh, surprised, angry.
     background: cut the avatar out, to lay it over a screen recording or slides. "transparent" returns a WebM
     with alpha (browsers and OBS show it as it is), "green" an MP4 on green to key out in a video editor. Same
-    price; adds about 3x the audio length to the rendering time.
+    price; adds about 3x the audio length to the rendering time. With hand gestures (wave, thumbs_up,
+    explain_hands) use quality "high": at "standard" the moving hand can get rough edges.
     """
     if sum(x is not None for x in (text, audio_url, audio_path)) != 1:
         raise ToolError("Give exactly one of text, audio_url or audio_path.")
