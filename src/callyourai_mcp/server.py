@@ -143,6 +143,7 @@ async def render_video(
     quality: Literal["standard", "high", "studio"] = "standard",
     wait_seconds: int = 300,
     actions: list[dict] | None = None,
+    background: Literal["transparent", "green"] | None = None,
 ) -> dict:
     """Render the avatar speaking an audio file (WAV, MP3, M4A, OGG or FLAC, up to 10 minutes) as an MP4.
     Give audio_url (public) or audio_path (a local file). Billed per second of finished video. Waits until it is
@@ -153,6 +154,9 @@ async def render_video(
     wait_seconds, or call get_video later with the returned id. Prices per finished minute: get_balance.
     actions: optional one-shot gestures, e.g. [{"at": 0.5, "action": "wave"}] ("at" = seconds into the audio);
     actions are wave, thumbs_up, explain_hands, look_side, tilt_smile, laugh, surprised, angry.
+    background: cut the avatar out, to lay it over a screen recording or slides. "transparent" returns a WebM
+    with alpha (browsers and OBS show it as it is), "green" an MP4 on green to key out in a video editor. Same
+    price; adds about 3x the audio length to the rendering time.
     """
     if (audio_url is None) == (audio_path is None):
         raise ToolError("Give exactly one of audio_url or audio_path.")
@@ -163,6 +167,8 @@ async def render_video(
         body["audio_base64"] = _file_base64(audio_path)
     if actions:
         body["actions"] = actions
+    if background:
+        body["background"] = background
     created = await api.call("POST", "/v1/videos", body)
     return await _poll(f"/v1/videos/{created['id']}", ("ready", "failed"), max(0, min(wait_seconds, 1800)), 5.0)
 
