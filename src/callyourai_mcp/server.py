@@ -144,9 +144,15 @@ async def render_video(
     wait_seconds: int = 300,
     actions: list[dict] | None = None,
     background: Literal["transparent", "green"] | None = None,
+    text: str | None = None,
+    voice: Literal["grace", "nora", "freya", "adrian", "logan", "nigel"] = "grace",
+    language: str = "en",
 ) -> dict:
-    """Render the avatar speaking an audio file (WAV, MP3, M4A, OGG or FLAC, up to 10 minutes) as an MP4.
-    Give audio_url (public) or audio_path (a local file). Billed per second of finished video. Waits until it is
+    """Render the avatar speaking, as an MP4. Give exactly one of: text (up to 5000 characters, read by a stock
+    voice at no extra charge), audio_url (public) or audio_path (a local WAV, MP3, M4A, OGG or FLAC file, up to
+    10 minutes). voice, for text: grace (female, American, calm), nora (female, American, young and chatty), freya
+    (female, British, bright), adrian (male, American, deep), logan (male, American, conversational), nigel (male,
+    British, broadcast style); language: two-letter code of the text. Billed per second of finished video. Waits until it is
     ready and returns download_url (valid one hour; the file is kept 7 days). quality "standard" (384 px) is ready
     in about 1.5x the audio length; "high" (512 px, more detail) waits for a gap between live calls and then takes
     about 6x the audio length; "studio" (768 px, the most detail, audio up to 3 minutes, priced higher) waits the
@@ -158,10 +164,12 @@ async def render_video(
     with alpha (browsers and OBS show it as it is), "green" an MP4 on green to key out in a video editor. Same
     price; adds about 3x the audio length to the rendering time.
     """
-    if (audio_url is None) == (audio_path is None):
-        raise ToolError("Give exactly one of audio_url or audio_path.")
+    if sum(x is not None for x in (text, audio_url, audio_path)) != 1:
+        raise ToolError("Give exactly one of text, audio_url or audio_path.")
     body: dict = {"avatar_id": avatar_id, "quality": quality}
-    if audio_url:
+    if text:
+        body |= {"text": text, "voice": voice, "language": language}
+    elif audio_url:
         body["audio_url"] = audio_url
     else:
         body["audio_base64"] = _file_base64(audio_path)
