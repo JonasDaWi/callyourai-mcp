@@ -147,6 +147,7 @@ async def render_video(
     text: str | None = None,
     voice: Literal["grace", "nora", "freya", "adrian", "logan", "nigel"] = "grace",
     language: str = "en",
+    gestures: bool = True,
 ) -> dict:
     """Render the avatar speaking, as an MP4. Give exactly one of: text (up to 5000 characters, read by a stock
     voice at no extra charge), audio_url (public) or audio_path (a local WAV, MP3, M4A, OGG or FLAC file, up to
@@ -164,6 +165,8 @@ async def render_video(
     with alpha (browsers and OBS show it as it is), "green" an MP4 on green to key out in a video editor. Same
     price; adds about 3x the audio length to the rendering time. With hand gestures (wave, thumbs_up,
     explain_hands) use quality "high": at "standard" the moving hand can get rough edges.
+    gestures: False keeps the avatar's hands out of the picture and its movement calmer for the whole video (without
+    it, hands can come up by themselves, mostly at "studio"); not together with actions.
     """
     if sum(x is not None for x in (text, audio_url, audio_path)) != 1:
         raise ToolError("Give exactly one of text, audio_url or audio_path.")
@@ -178,6 +181,8 @@ async def render_video(
         body["actions"] = actions
     if background:
         body["background"] = background
+    if not gestures:
+        body["gestures"] = False
     created = await api.call("POST", "/v1/videos", body)
     return await _poll(f"/v1/videos/{created['id']}", ("ready", "failed"), max(0, min(wait_seconds, 1800)), 5.0)
 
