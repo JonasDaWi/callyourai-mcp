@@ -156,7 +156,7 @@ async def render_video(
     British, broadcast style); language: two-letter code of the text. Billed per second of finished video. Waits until it is
     ready and returns download_url (valid one hour; the file is kept 7 days). quality "standard" (384 px) is ready
     in about 1.5x the audio length; "high" (512 px, more detail) waits for a gap between live calls and then takes
-    about 6x the audio length; "studio" (768 px, the most detail, audio up to 3 minutes, priced higher) waits the
+    about 6x the audio length; "studio" (768 px, the most detail, audio up to 10 minutes, priced higher) waits the
     same way and then takes about 10x the audio length plus a few minutes. For high and studio pass a larger
     wait_seconds, or call get_video later with the returned id. Prices per finished minute: get_balance.
     actions: optional one-shot gestures, e.g. [{"at": 0.5, "action": "wave"}] ("at" = seconds into the audio);
